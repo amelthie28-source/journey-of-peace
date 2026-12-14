@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JOURNEY OF PEACE – A Taizé Educational Adventure</title>
+  <style>
+    /* ==========================================================================
+       JOURNEY OF PEACE – A Taizé Educational Adventure
+       Palet: Dark Navy (#071B35), Deep Blue (#123B63), White (#FFFFFF),
+              Light Blue (#B9DDF5), Gold (#E6C77A)
+       ========================================================================== */
+
+    :root {
+      --dark-navy: #071b35;
+      --deep-blue: #123b63;
+      --deep-blue-dark: #0c2946;
+      --white: #ffffff;
+      --light-blue: #b9ddf5;
+      --gold: #e6c77a;
+      --gold-soft: rgba(230, 199, 122, 0.16);
+      --success: #4ade80;
+      --danger: #fb7185;
+      --shadow: 0 18px 45px rgba(2, 10, 24, 0.55);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --transition: all 0.28s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--dark-navy);
+      color: var(--white);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Latar malam & cahaya lilin */
+    .night-backdrop {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(18, 59, 99, 0.78), transparent 50%),
+        radial-gradient(circle at 82% 25%, rgba(185, 221, 245, 0.12), transparent 45%),
+        linear-gradient(180deg, #071b35 0%, #092140 55%, #051326 100%);
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .ambient-glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      pointer-events: none;
+    }
+
+    .glow-one {
+      width: 280px;
+      height: 280px;
+      background: rgba(230, 199, 122, 0.14);
+      top: 12%;
+      right: 10%;
+    }
+
+    .glow-two {
+      width: 320px;
+      height: 320px;
+      background: rgba(185, 221, 245, 0.1);
+      bottom: 8%;
+      left: 8%;
+    }
+
+    .starfield {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .star {
+      position: absolute;
+      width: 2.5px;
+      height: 2.5px;
+      border-radius: 50%;
+      background: var(--white);
+      opacity: 0.5;
+      animation: twinkle var(--dur, 4s) ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.9); }
+      50% { opacity: 0.9; transform: scale(1.25); }
+    }
+
+    /* Wrapper utama */
+    .app-wrapper {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 18px 40px;
+    }
+
+    /* Top HUD */
+    .top-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(18, 59, 99, 0.55);
+      border: 1px solid rgba(185, 221, 245, 0.22);
+      backdrop-filter: blur(10px);
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+    }
+
+    .brand-mini {
+      background: transparent;
+      border: none;
+      color: var(--white);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .brand-mini:hover {
+      color: var(--gold);
+    }
+
+    .gold-dot {
+      color: var(--gold);
+      font-size: 1.05rem;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      background: rgba(7, 27, 53, 0.72);
+      border: 1px solid rgba(185, 221, 245, 0.2);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-label {
+      font-size: 0.7rem;
+      color: var(--light-blue);
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    .hud-pill strong {
+      color: var(--gold);
+      font-size: 0.95rem;
+    }
+
+    /* Global Progress Bar */
+    .global-progress-container {
+      width: 100%;
+      height: 8px;
+      background: rgba(185, 221, 245, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .global-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--light-blue), var(--gold));
+      transition: width 0.45s ease;
+    }
+
+    /* Transisi layar */
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    .screen.active {
+      display: block;
+      animation: screenFadeIn 0.38s ease forwards;
+    }
+
+    @keyframes screenFadeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card-panel {
+      background: rgba(18, 59, 99, 0.48);
+      border: 1px solid rgba(185, 221, 245, 0.22);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Main Menu */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+      background: rgba(18, 59, 99, 0.42);
+      border: 1px solid rgba(185, 221, 245, 0.22);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow);
+    }
+
+    .kicker {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid rgba(230, 199, 122, 0.4);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .main-title {
+      font-size: clamp(2rem, 4.4vw, 3.1rem);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--white);
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 1.12rem;
+      color: var(--gold);
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .hero-desc {
+      color: var(--light-blue);
+      font-size: 0.98rem;
+      margin-bottom: 24px;
+      max-width: 540px;
+    }
+
+    .menu-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    /* Tombol */
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 13px 22px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 0.84rem;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--dark-navy);
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      background: #f0d58e;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(230, 199, 122, 0.28);
+    }
+
+    .btn-outline {
+      background: rgba(7, 27, 53, 0.65);
+      color: var(--white);
+      border: 1px solid rgba(185, 221, 245, 0.4);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--gold);
+      color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Ilustrasi Ruang Doa */
+    .chapel-frame {
+      background: rgba(7, 27, 53, 0.72);
+      border: 1px solid rgba(230, 199, 122, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .chapel-svg {
+      width: 100%;
+      max-height: 310px;
+      display: block;
+    }
+
+    .chapel-caption {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--light-blue);
+    }
+
+    /* Achievement badges di menu */
+    .achievements-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ach-badge {
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(185, 221, 245, 0.25);
+      background: rgba(7, 27, 53, 0.6);
+      color: rgba(185, 221, 245, 0.55);
+    }
+
+    .ach-badge.unlocked {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    /* Panel Header & Guide/About */
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(185, 221, 245, 0.18);
+    }
+
+    .header-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .muted-text {
+      color: var(--light-blue);
+      font-size: 0.94rem;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .guide-item {
+      background: rgba(7, 27, 53, 0.65);
+      border: 1px solid rgba(185, 221, 245, 0.2);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .guide-item h3 {
+      color: var(--gold);
+      font-size: 1rem;
+      margin-bottom: 8px;
+    }
+
+    .guide-item p {
+      color: var(--light-blue);
+      font-size: 0.92rem;
+    }
+
+    .about-content p {
+      margin-bottom: 10px;
+      color: var(--light-blue);
+    }
+
+    .about-content strong {
+      color: var(--white);
+    }
+
+    .about-note {
+      margin-top: 16px;
+      background: var(--gold-soft);
+      border-left: 4px solid var(--gold);
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      color: var(--white);
+      font-size: 0.92rem;
+    }
+
+    /* Peta Level */
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .level-card {
+      background: rgba(7, 27, 53, 0.72);
+      border: 1px solid rgba(185, 221, 245, 0.24);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: var(--transition);
+    }
+
+    .level-card:hover:not(.locked) {
+      border-color: var(--gold);
+      transform: translateY(-3px);
+    }
+
+    .level-card.locked {
+      opacity: 0.58;
+    }
+
+    .level-card.completed {
+      border-color: rgba(74, 222, 128, 0.6);
+    }
+
+    .level-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .level-num {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.06em;
+    }
+
+    .status-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .status-done {
+      background: rgba(74, 222, 128, 0.16);
+      color: var(--success);
+    }
+
+    .status-open {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .status-locked {
+      background: rgba(185, 221, 245, 0.12);
+      color: var(--light-blue);
+    }
+
+    .level-card h3 {
+      font-size: 1.08rem;
+      color: var(--white);
+      margin-top: 6px;
+    }
+
+    .level-card p {
+      font-size: 0.88rem;
+      color: var(--light-blue);
+    }
+
+    /* Arena Level */
+    .level-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .story-material-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .story-block,
+    .material-block {
+      background: rgba(7, 27, 53, 0.68);
+      border: 1px solid rgba(185, 221, 245, 0.2);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .story-block h3,
+    .material-block h3 {
+      font-size: 0.95rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .story-block p {
+      font-size: 0.9rem;
+      color: var(--light-blue);
+    }
+
+    .material-list {
+      padding-left: 18px;
+      font-size: 0.88rem;
+      color: var(--light-blue);
+    }
+
+    .material-list li {
+      margin-bottom: 4px;
+    }
+
+    .challenge-box {
+      background: rgba(7, 27, 53, 0.82);
+      border: 1px solid rgba(230, 199, 122, 0.28);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .q-meta {
+      font-size: 0.8rem;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .q-prompt {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 16px;
+    }
+
+    .options-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(18, 59, 99, 0.55);
+      border: 1px solid rgba(185, 221, 245, 0.28);
+      color: var(--white);
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: rgba(230, 199, 122, 0.14);
+    }
+
+    .opt-btn.correct {
+      border-color: var(--success);
+      background: rgba(74, 222, 128, 0.18);
+      color: var(--white);
+    }
+
+    .opt-btn.wrong {
+      border-color: var(--danger);
+      background: rgba(251, 113, 133, 0.18);
+      color: var(--white);
+    }
+
+    /* Tantangan Level 4: Perlengkapan & Urutan */
+    .gear-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .gear-item {
+      background: rgba(18, 59, 99, 0.52);
+      border: 1px solid rgba(185, 221, 245, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 0.9rem;
+      color: var(--white);
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .gear-item:hover:not(:disabled) {
+      border-color: var(--gold);
+    }
+
+    .gear-item.selected {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .sequence-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .seq-chip {
+      background: rgba(18, 59, 99, 0.65);
+      border: 1px solid rgba(185, 221, 245, 0.3);
+      color: var(--white);
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .seq-chip:hover:not(:disabled) {
+      border-color: var(--gold);
+    }
+
+    .seq-chip.picked {
+      background: var(--gold);
+      color: var(--dark-navy);
+      font-weight: 700;
+    }
+
+    .seq-order-box {
+      background: rgba(18, 59, 99, 0.4);
+      border: 1px dashed rgba(185, 221, 245, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 14px;
+      min-height: 46px;
+      font-size: 0.88rem;
+      color: var(--light-blue);
+    }
+
+    /* Feedback Box */
+    .feedback-box {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: rgba(12, 41, 70, 0.92);
+      border: 1px solid rgba(185, 221, 245, 0.25);
+    }
+
+    .feedback-box.is-correct {
+      border-left: 5px solid var(--success);
+    }
+
+    .feedback-box.is-wrong {
+      border-left: 5px solid var(--danger);
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .feedback-box.is-correct .feedback-title {
+      color: var(--success);
+    }
+
+    .feedback-box.is-wrong .feedback-title {
+      color: var(--danger);
+    }
+
+    .feedback-text {
+      font-size: 0.92rem;
+      color: var(--white);
+      margin-bottom: 14px;
+    }
+
+    /* Halaman Akhir & Game Over */
+    .center-screen {
+      text-align: center;
+    }
+
+    .badge-chip {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+
+    .gold-chip {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+    }
+
+    .danger-chip {
+      background: rgba(251, 113, 133, 0.16);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+
+    .victory-heading {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      color: var(--white);
+      margin-bottom: 6px;
+    }
+
+    .title-award {
+      font-size: 1.05rem;
+      color: var(--light-blue);
+      margin-bottom: 22px;
+    }
+
+    .title-award span {
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    .summary-stats {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .summary-card {
+      background: rgba(7, 27, 53, 0.72);
+      border: 1px solid rgba(185, 221, 245, 0.25);
+      border-radius: var(--radius-md);
+      padding: 14px 24px;
+      min-width: 150px;
+    }
+
+    .summary-card small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--light-blue);
+    }
+
+    .summary-card strong {
+      font-size: 1.5rem;
+      color: var(--gold);
+    }
+
+    .achievement-summary-box {
+      background: rgba(7, 27, 53, 0.65);
+      border: 1px solid rgba(185, 221, 245, 0.2);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .achievement-summary-box h3 {
+      font-size: 0.95rem;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .final-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .reflection-quote {
+      background: var(--gold-soft);
+      border-left: 4px solid var(--gold);
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      font-style: italic;
+      color: var(--white);
+      margin: 0 auto 24px;
+      max-width: 680px;
+    }
+
+    .center-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--deep-blue);
+      color: var(--white);
+      border: 1px solid var(--gold);
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow);
+      font-size: 0.88rem;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: var(--transition);
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsif Smartphone */
+    @media (max-width: 780px) {
+      .hero-grid,
+      .story-material-box,
+      .guide-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-grid {
+        padding: 22px;
+      }
+
+      .card-panel {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Latar belakang malam berbintang & cahaya lilin -->
+  <div class="night-backdrop" aria-hidden="true">
+    <div class="ambient-glow glow-one"></div>
+    <div class="ambient-glow glow-two"></div>
+    <div id="starfield" class="starfield"></div>
+  </div>
+
+  <div class="app-wrapper">
+    <!-- HEADER NAVIGASI & STATUS PERMAINAN -->
+    <header class="top-hud" id="topHud">
+      <button class="brand-mini" onclick="navigateTo('menuScreen')" title="Kembali ke Menu Utama">
+        <span class="gold-dot">✦</span>
+        <span>JOURNEY OF PEACE</span>
+      </button>
+
+      <div class="hud-stats">
+        <div class="hud-pill" title="Skor Total">
+          <span class="hud-label">SKOR</span>
+          <strong id="hudScore">0</strong>
+        </div>
+        <div class="hud-pill" title="Sisa Nyawa">
+          <span class="hud-label">NYAWA</span>
+          <strong id="hudLives">♥♥♥</strong>
+        </div>
+        <div class="hud-pill hud-progress-pill" title="Progres Perjalanan">
+          <span class="hud-label">PROGRES</span>
+          <strong id="hudProgressText">0/5</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- PROGRESS BAR GLOBAL -->
+    <div class="global-progress-container" id="globalProgressBarWrap">
+      <div id="globalProgressFill" class="global-progress-fill"></div>
+    </div>
+
+    <!-- HALAMAN 1: MAIN MENU -->
+    <section id="menuScreen" class="screen active">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="kicker">PROYEK UAS • PENDIDIKAN AGAMA KRISTEN</div>
+          <h1 class="main-title">JOURNEY OF PEACE</h1>
+          <p class="subtitle">Discover Peace, Embrace Differences</p>
+          <p class="hero-desc">
+            Ikuti perjalanan penjelajah mencari makna kedamaian, toleransi, dan persaudaraan melalui
+            materi <strong>NARM</strong> serta praktik ekumenis <strong>Komunitas Meditatif Taizé</strong>.
+          </p>
+
+          <div class="menu-actions">
+            <button class="btn btn-gold" onclick="navigateTo('levelMapScreen')">
+              ▶ START GAME
+            </button>
+            <button class="btn btn-outline" onclick="navigateTo('howToPlayScreen')">
+              📖 HOW TO PLAY
+            </button>
+            <button class="btn btn-outline" onclick="navigateTo('aboutScreen')">
+              ℹ ABOUT
+            </button>
+          </div>
+
+          <div class="achievements-strip" id="menuAchievements"></div>
+        </div>
+
+        <!-- Ilustrasi Ruang Doa Taizé dengan Lilin & Salib -->
+        <div class="hero-visual">
+          <div class="chapel-frame">
+            <svg viewBox="0 0 360 340" class="chapel-svg" role="img" aria-label="Ilustrasi ruang doa Taizé dengan lilin dan salib">
+              <defs>
+                <radialGradient id="candleGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#E6C77A" stop-opacity="0.85" />
+                  <stop offset="55%" stop-color="#E6C77A" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#E6C77A" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="archGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#174978" />
+                  <stop offset="100%" stop-color="#0A2344" />
+                </linearGradient>
+              </defs>
+
+              <!-- Cahaya hangat di ruang doa -->
+              <circle cx="180" cy="155" r="135" fill="url(#candleGlow)" />
+              <circle cx="95" cy="235" r="65" fill="url(#candleGlow)" />
+              <circle cx="265" cy="235" r="65" fill="url(#candleGlow)" />
+
+              <!-- Lengkungan jendela / ruang doa -->
+              <path d="M 65 300 L 65 135 A 115 115 0 0 1 295 135 L 295 300 Z" fill="url(#archGrad)" stroke="#B9DDF5" stroke-opacity="0.3" stroke-width="2" />
+
+              <!-- Salib Taizé di tengah -->
+              <rect x="173" y="88" width="14" height="116" rx="4" fill="#E6C77A" />
+              <rect x="142" y="122" width="76" height="14" rx="4" fill="#E6C77A" />
+              <circle cx="180" cy="129" r="24" fill="none" stroke="#E6C77A" stroke-opacity="0.45" stroke-width="1.5" />
+
+              <!-- Lantai ruang doa -->
+              <rect x="35" y="295" width="290" height="12" rx="6" fill="#061529" />
+
+              <!-- Lilin Kiri -->
+              <rect x="86" y="242" width="18" height="53" rx="4" fill="#B9DDF5" />
+              <path d="M 95 222 C 102 231, 102 238, 95 242 C 88 238, 88 231, 95 222 Z" fill="#E6C77A" />
+
+              <!-- Lilin Kanan -->
+              <rect x="256" y="242" width="18" height="53" rx="4" fill="#B9DDF5" />
+              <path d="M 265 222 C 272 231, 272 238, 265 242 C 258 238, 258 231, 265 222 Z" fill="#E6C77A" />
+
+              <!-- Lilin Tengah Depan -->
+              <rect x="172" y="252" width="16" height="43" rx="4" fill="#FFFFFF" />
+              <path d="M 180 233 C 186 241, 186 248, 180 252 C 174 248, 174 241, 180 233 Z" fill="#E6C77A" />
+            </svg>
+            <div class="chapel-caption">
+              <span>🕯️ Ruang Hening &amp; Persaudaraan Ekumenis</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN 2: HOW TO PLAY -->
+    <section id="howToPlayScreen" class="screen card-panel">
+      <div class="panel-header">
+        <h2>Petunjuk Permainan</h2>
+        <button class="btn btn-sm btn-outline" onclick="navigateTo('menuScreen')">← Kembali</button>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <h3>1. Perjalanan 5 Level</h3>
+          <p>Selesaikan level secara berurutan mulai dari <strong>Level 1 (Discover NARM)</strong> hingga <strong>Level 5 (Mission of Peace)</strong> untuk membuka level berikutnya.</p>
+        </div>
+        <div class="guide-item">
+          <h3>2. Skor &amp; Nyawa</h3>
+          <p>Setiap jawaban benar bernilai <strong>+100 poin</strong>. Jawaban salah mengurangi <strong>1 nyawa</strong> (total <strong>3 nyawa</strong>). Jika nyawa habis, kamu dapat mengulang level tersebut.</p>
+        </div>
+        <div class="guide-item">
+          <h3>3. Tantangan Bervariasi</h3>
+          <p>Temukan kuis pilihan ganda, benar/salah, pencocokan konsep, pengambilan keputusan situasional, serta persiapan ruang &amp; urutan kegiatan doa Taizé.</p>
+        </div>
+        <div class="guide-item">
+          <h3>4. Gelar &amp; Penghargaan</h3>
+          <p>Raih penghargaan seperti <em>Peace Seeker</em>, <em>Brotherhood Builder</em>, <em>Taizé Explorer</em>, dan gelar puncak <strong>Ambassador of Peace</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN 3: ABOUT -->
+    <section id="aboutScreen" class="screen card-panel">
+      <div class="panel-header">
+        <h2>Tentang Proyek Game</h2>
+        <button class="btn btn-sm btn-outline" onclick="navigateTo('menuScreen')">← Kembali</button>
+      </div>
+      <div class="about-content">
+        <p><strong>Judul:</strong> Journey of Peace – A Taizé Educational Adventure</p>
+        <p><strong>Mata Kuliah:</strong> Pendidikan Agama Kristen</p>
+        <p><strong>Topik:</strong> NARM (New Age Religious Movement)</p>
+        <p><strong>Contoh yang Dibahas:</strong> Komunitas Meditatif Taizé – Dimensi Sosial Institusional</p>
+        <p>
+          <strong>Tujuan Game:</strong> Membantu pemain memahami materi NARM dan mengenal nilai-nilai positif dalam
+          Komunitas Meditatif Taizé melalui permainan edukatif yang interaktif.
+        </p>
+        <div class="about-note">
+          Catatan Teologis: Komunitas Meditatif Taizé adalah komunitas dan bentuk doa Kristen yang bersifat ekumenis
+          untuk mempererat persaudaraan, rekonsiliasi, dan kedekatan kepada Tuhan—bukan gerakan untuk membentuk agama baru.
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN 4: PETA 5 LEVEL -->
+    <section id="levelMapScreen" class="screen card-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Peta Perjalanan Penjelajah</h2>
+          <p class="muted-text">Selesaikan setiap level untuk membuka tahap berikutnya.</p>
+        </div>
+        <div class="header-btns">
+          <button class="btn btn-sm btn-outline" onclick="resetProgressConfirm()">Reset Progres</button>
+          <button class="btn btn-sm btn-outline" onclick="navigateTo('menuScreen')">Menu</button>
+        </div>
+      </div>
+
+      <div id="levelGrid" class="level-grid"></div>
+    </section>
+
+    <!-- HALAMAN 5: ARENA BERMAIN LEVEL -->
+    <section id="gameScreen" class="screen card-panel">
+      <div class="panel-header">
+        <div>
+          <span id="levelBadge" class="level-tag">LEVEL 1</span>
+          <h2 id="levelTitle">Judul Level</h2>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="navigateTo('levelMapScreen')">Peta Level</button>
+      </div>
+
+      <!-- Cerita & Materi Edukasi Level -->
+      <div class="story-material-box">
+        <div class="story-block">
+          <h3>📜 Kisah Penjelajah</h3>
+          <p id="levelStory"></p>
+        </div>
+        <div class="material-block">
+          <h3>📘 Materi Singkat</h3>
+          <ul id="levelMaterialList" class="material-list"></ul>
+        </div>
+      </div>
+
+      <!-- Area Tantangan Aktif -->
+      <div id="challengeContainer" class="challenge-box"></div>
+
+      <!-- Feedback Jawaban -->
+      <div id="feedbackBox" class="feedback-box" style="display:none;">
+        <div id="feedbackTitle" class="feedback-title"></div>
+        <p id="feedbackText" class="feedback-text"></p>
+        <button id="nextChallengeBtn" class="btn btn-gold" onclick="handleNextStep()">Lanjutkan ➜</button>
+      </div>
+    </section>
+
+    <!-- HALAMAN 6: GAME OVER PADA LEVEL -->
+    <section id="gameOverScreen" class="screen card-panel center-screen">
+      <div class="badge-chip danger-chip">NYAWA HABIS</div>
+      <h2>Perjalanan Terhenti Sementara</h2>
+      <p class="muted-text">
+        Jangan berkecil hati, penjelajah. Setiap langkah adalah bagian dari proses belajar untuk memahami
+        kedamaian dan persaudaraan.
+      </p>
+      <div class="center-actions">
+        <button class="btn btn-gold" onclick="retryCurrentLevel()">↻ Ulangi Level Ini</button>
+        <button class="btn btn-outline" onclick="navigateTo('levelMapScreen')">Peta Level</button>
+      </div>
+    </section>
+
+    <!-- HALAMAN 7: HASIL AKHIR / KEMENANGAN -->
+    <section id="victoryScreen" class="screen card-panel center-screen">
+      <div class="badge-chip gold-chip">PERJALANAN SELESAI</div>
+      <h1 class="victory-heading">CONGRATULATIONS!</h1>
+      <div class="title-award">Gelar Diraih: <span>AMBASSADOR OF PEACE</span></div>
+
+      <div class="summary-stats">
+        <div class="summary-card">
+          <small>TOTAL SKOR</small>
+          <strong id="finalScore">0</strong>
+        </div>
+        <div class="summary-card">
+          <small>LEVEL SELESAI</small>
+          <strong id="finalLevels">5 / 5</strong>
+        </div>
+      </div>
+
+      <div class="achievement-summary-box">
+        <h3>Ringkasan Penghargaan</h3>
+        <div id="finalAchievements" class="final-badges"></div>
+      </div>
+
+      <blockquote class="reflection-quote">
+        “Perbedaan bukanlah alasan untuk terpisah. Melalui kasih, kedamaian, keterbukaan, dan persaudaraan,
+        kita dapat membangun kehidupan yang lebih harmonis.”
+      </blockquote>
+
+      <div class="center-actions">
+        <button class="btn btn-gold" onclick="playAgainFull()">PLAY AGAIN</button>
+        <button class="btn btn-outline" onclick="navigateTo('menuScreen')">BACK TO MENU</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL / TOAST NOTIFIKASI -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       JOURNEY OF PEACE – A Taizé Educational Adventure
+       Logika permainan, 5 level lengkap, sistem skor/nyawa, achievement & localStorage
+       ========================================================================== */
+
+    const STORAGE_KEY = "journey_of_peace_save_v1";
+
+    const ACHIEVEMENTS = [
+      { id: "peace_seeker", label: "Peace Seeker", desc: "Menyelesaikan Level 1 (Discover NARM)" },
+      { id: "taize_explorer", label: "Taizé Explorer", desc: "Menyelesaikan Level 2 (Discover Taizé)" },
+      { id: "brotherhood_builder", label: "Brotherhood Builder", desc: "Menyelesaikan Level 3 (Building Brotherhood)" },
+      { id: "ambassador_of_peace", label: "Ambassador of Peace", desc: "Menyelesaikan seluruh 5 level perjalanan" }
+    ];
+
+    // Data 5 Level sesuai materi NARM & Komunitas Meditatif Taizé
+    const LEVELS = [
+      {
+        id: 1,
+        code: "LEVEL 1",
+        title: "DISCOVER NARM",
+        shortDesc: "Pengertian, sejarah perkembangan, dan ciri-ciri positif NARM.",
+        achievementUnlock: "peace_seeker",
+        story:
+          "Perjalananmu dimulai di persimpangan gagasan spiritual modern. Kamu menjumpai berbagai pandangan tentang kesadaran batin, pengembangan diri, dan harmoni dengan alam di luar agama-agama besar tradisional.",
+        materials: [
+          "NARM (New Age Religious Movement) menggabungkan ajaran, filsafat, dan kepercayaan berbagai budaya tanpa satu pendiri atau kitab suci bersama.",
+          "Sejarahnya berakar pada abad ke-19 (Teosofi, Spiritualisme, New Thought), istilah New Age populer tahun 1950-an, dan berkembang pesat pada 1960–1970-an.",
+          "Ciri positifnya meliputi menghargai perbedaan, cinta damai, pengembangan diri, menjaga alam, keseimbangan hidup, berpikiran terbuka, dan peduli sesama."
+        ],
+        challenges: [
+          {
+            type: "mcq",
+            prompt: "Apa yang membedakan NARM dari banyak tradisi keagamaan besar yang terlembagakan secara tunggal?",
+            options: [
+              "Memiliki satu pendiri tunggal serta satu kitab suci baku yang wajib sama",
+              "Menggabungkan berbagai ajaran, filsafat, dan budaya tanpa satu pendiri, pemimpin, atau kitab suci bersama",
+              "Hanya berfokus pada ritus keagamaan di wilayah Timur Tengah",
+              "Menolak seluruh bentuk pengembangan diri dan kesadaran spiritual"
+            ],
+            correctIndex: 1,
+            successMsg: "Tepat! NARM bersifat eklektik dan tidak memiliki satu pendiri, pemimpin, maupun kitab suci bersama.",
+            failMsg: "Jawaban tepat adalah opsi kedua: NARM menggabungkan berbagai ajaran, filsafat, dan budaya tanpa satu pendiri atau kitab suci bersama."
+          },
+          {
+            type: "mcq",
+            prompt: "Pada periode manakah gerakan New Age berkembang pesat di Amerika Serikat dan negara-negara Barat seiring tumbuhnya minat pada meditasi, yoga, dan filsafat Timur?",
+            options: [
+              "Abad ke-19",
+              "Tahun 1950-an",
+              "Tahun 1960–1970-an",
+              "Awal abad ke-16"
+            ],
+            correctIndex: 2,
+            successMsg: "Benar! Tahun 1960–1970-an menjadi masa perkembangan pesat NARM di AS dan negara-negara Barat.",
+            failMsg: "Jawaban yang benar adalah Tahun 1960–1970-an, setelah pengaruh awal abad ke-19 dan istilah New Age di tahun 1950-an."
+          },
+          {
+            type: "tf",
+            prompt: "Benar atau Salah: Istilah 'New Age' mulai dikenal dalam lingkungan spiritual pada tahun 1950-an dengan gagasan zaman baru yang membawa kedamaian dan keharmonisan.",
+            options: ["Benar", "Salah"],
+            correctIndex: 0,
+            successMsg: "Benar! Pada tahun 1950-an istilah New Age mulai dikenal dengan gagasan zaman baru penuh kedamaian dan keharmonisan.",
+            failMsg: "Pernyataan ini Benar: istilah New Age mulai dikenal pada tahun 1950-an."
+          },
+          {
+            type: "tf",
+            prompt: "Benar atau Salah: Menjaga hubungan dengan alam serta keseimbangan antara tubuh, pikiran, dan jiwa termasuk ciri-ciri positif NARM.",
+            options: ["Benar", "Salah"],
+            correctIndex: 0,
+            successMsg: "Benar! Keseimbangan hidup dan menjaga kelestarian alam adalah bagian dari ciri positif NARM.",
+            failMsg: "Pernyataan ini Benar: menjaga alam dan keseimbangan tubuh, pikiran, serta jiwa termasuk ciri positif NARM."
+          },
+          {
+            type: "match",
+            prompt: "Cocokkan ciri positif berikut dengan maknanya yang paling tepat: 'Berpikiran terbuka'",
+            options: [
+              "Menerima dan mempelajari berbagai pandangan serta ajaran spiritual",
+              "Menghindari perjumpaan dengan budaya dan kepercayaan lain",
+              "Mengutamakan konflik agar identitas kelompok terlihat menonjol",
+              "Memisahkan tubuh dan jiwa tanpa memperhatikan keseimbangan"
+            ],
+            correctIndex: 0,
+            successMsg: "Mantap! Berpikiran terbuka berarti bersedia menerima dan mempelajari berbagai pandangan serta ajaran spiritual.",
+            failMsg: "Ciri 'Berpikiran terbuka' cocok dengan: menerima dan mempelajari berbagai pandangan serta ajaran spiritual."
+          }
+        ]
+      },
+      {
+        id: 2,
+        code: "LEVEL 2",
+        title: "DISCOVER TAIZÉ",
+        shortDesc: "Asal komunitas di Prancis, sifat ekumenis, dan tujuan doa meditatif Taizé.",
+        achievementUnlock: "taize_explorer",
+        story:
+          "Setelah memahami lanskap NARM, langkahmu menuntun pada contoh keagamaan kontemporer yang bernuansa persaudaraan Kristen: Komunitas Meditatif Taizé yang lahir dari keheningan dan perjumpaan lintas gereja.",
+        materials: [
+          "Meditatif Taizé adalah bentuk doa dan meditasi Kristen yang berasal dari komunitas Taizé di Prancis.",
+          "Komunitas ini merupakan komunitas biara laki-laki ekumenis yang beranggotakan umat dari berbagai denominasi Kristen (Katolik, Protestan, Ortodoks).",
+          "Tujuannya memberi ruang ibadah yang tenang, hening, dan mendalam melalui nyanyian rohani pendek berulang, doa, pembacaan Alkitab, dan perenungan.",
+          "Taizé bukan agama baru, melainkan tanda rekonsiliasi dan persatuan antarumat Kristen."
+        ],
+        challenges: [
+          {
+            type: "mcq",
+            prompt: "Dari negara manakah Komunitas Meditatif Taizé berasal?",
+            options: ["Prancis", "Italia", "Spanyol", "Belanda"],
+            correctIndex: 0,
+            successMsg: "Tepat! Komunitas Meditatif Taizé berasal dari Taizé di Prancis.",
+            failMsg: "Jawaban benar adalah Prancis—tempat lahirnya Komunitas Taizé."
+          },
+          {
+            type: "mcq",
+            prompt: "Apa kedudukan Komunitas Taizé dalam kehidupan keagamaan Kristen?",
+            options: [
+              "Gerakan untuk mendirikan agama baru di luar Kekristenan",
+              "Komunitas biara laki-laki ekumenis Kristen dan tanda rekonsiliasi lintas denominasi",
+              "Organisasi politik keagamaan di Eropa",
+              "Tradisi yang hanya diperuntukkan bagi satu denominasi saja"
+            ],
+            correctIndex: 1,
+            successMsg: "Benar! Taizé adalah komunitas biara laki-laki ekumenis yang menjadi tanda rekonsiliasi lintas denominasi Kristen.",
+            failMsg: "Jawaban yang tepat adalah opsi kedua: Taizé merupakan komunitas biara laki-laki ekumenis dan tanda rekonsiliasi antarumat Kristen."
+          },
+          {
+            type: "mcq",
+            prompt: "Apa tujuan utama diadakannya Doa Meditatif Taizé bagi umat?",
+            options: [
+              "Memberikan ruang ibadah yang tenang, hening, dan mendalam untuk mendekatkan diri kepada Tuhan",
+              "Menggantikan seluruh kitab suci dengan filsafat populer",
+              "Mengadakan lomba paduan suara kompetitif antarwilayah",
+              "Memperdebatkan perbedaan doktrin antar-aliran gereja"
+            ],
+            correctIndex: 0,
+            successMsg: "Tepat sekali! Doa Meditatif Taizé memberi ruang ibadah yang tenang, hening, dan mendalam untuk mendekatkan diri kepada Tuhan.",
+            failMsg: "Tujuan utamanya adalah memberi ruang ibadah yang tenang, hening, dan mendalam untuk mendekatkan diri kepada Tuhan."
+          },
+          {
+            type: "match",
+            prompt: "Cocokkan istilah 'Ekumenis' dengan pengertiannya dalam konteks doa Taizé:",
+            options: [
+              "Keterbukaan dan persatuan lintas denominasi Kristen (seperti Katolik, Protestan, dan Ortodoks)",
+              "Penolakan terhadap seluruh tradisi ibadah gerejawi",
+              "Ibadah rahasia yang hanya boleh dihadiri satu keluarga",
+              "Praktik ramalan masa depan melalui simbol alam"
+            ],
+            correctIndex: 0,
+            successMsg: "Hebat! Makna ekumenis dalam Taizé menekankan keterbukaan dan persatuan lintas denominasi Kristen.",
+            failMsg: "Istilah 'Ekumenis' berarti keterbukaan dan persatuan lintas denominasi Kristen (Katolik, Protestan, Ortodoks)."
+          },
+          {
+            type: "match",
+            prompt: "Cocokkan unsur 'Nyanyian rohani pendek yang diulang-ulang' dengan fungsinya dalam Taizé:",
+            options: [
+              "Membantu jemaat masuk ke dalam doa, keheningan, dan perenungan mendalam",
+              "Menjadi selingan iklan kegiatan sosial gereja",
+              "Menggantikan pembacaan Alkitab dan doa bersama",
+              "Mempercepat waktu ibadah agar selesai dalam lima menit"
+            ],
+            correctIndex: 0,
+            successMsg: "Tepat! Nyanyian pendek berulang membantu umat merenung dan berdoa dalam suasana hening.",
+            failMsg: "Nyanyian pendek yang diulang-ulang berfungsi membantu jemaat masuk ke dalam doa, keheningan, dan perenungan."
+          }
+        ]
+      },
+      {
+        id: 3,
+        code: "LEVEL 3",
+        title: "BUILDING BROTHERHOOD",
+        shortDesc: "Toleransi antar denominasi, keterbukaan, dan persaudaraan melalui kasih.",
+        achievementUnlock: "brotherhood_builder",
+        story:
+          "Di tengah keberagaman latar belakang gereja dan masyarakat, kamu dihadapkan pada situasi nyata yang menguji sikap persaudaraan, toleransi, dan keterbukaan hati.",
+        materials: [
+          "Dimensi sosial institusional Taizé menekankan kebersamaan, persaudaraan, toleransi, dan persatuan antarumat Kristen.",
+          "Doa Taizé terbuka bagi berbagai denominasi karena tidak berfokus pada doktrin tertentu yang memecah belah.",
+          "Perbedaan latar belakang gereja dapat disatukan melalui kasih, kedamaian, dan iman."
+        ],
+        challenges: [
+          {
+            type: "scenario",
+            prompt: "Situasi 1: Seorang jemaat dari denominasi gereja lain ingin mengikuti doa Taizé. Apa tindakan yang tepat?",
+            options: [
+              "A. Menolak kehadirannya karena berasal dari gereja berbeda.",
+              "B. Menerimanya dan berdoa bersama dengan penuh persaudaraan.",
+              "C. Mengabaikannya dan memintanya duduk terpisah tanpa sapaan."
+            ],
+            correctIndex: 1,
+            successMsg: "Tepat! Menerimanya dan berdoa bersama mencerminkan semangat ekumenis dan persaudaraan sejati.",
+            failMsg: "Tindakan yang tepat adalah B: menerimanya dan berdoa bersama tanpa membedakan latar belakang gereja."
+          },
+          {
+            type: "scenario",
+            prompt: "Situasi 2: Beberapa tamu dari gereja lain serta pengunjung luar ikut hadir dalam ibadah meditatif. Bagaimana sikap keterbukaan yang sesuai?",
+            options: [
+              "A. Menyambut mereka dengan hangat sebagai sesama yang mencari kedamaian dan ruang doa.",
+              "B. Menghentikan ibadah karena ada peserta dari luar gereja.",
+              "C. Menegur mereka secara terbuka di depan peserta lain."
+            ],
+            correctIndex: 0,
+            successMsg: "Bagus! Keterbukaan terhadap umat dari gereja lain dan tamu memperkuat tali persaudaraan.",
+            failMsg: "Pilihan A paling tepat: menyambut tamu dan umat gereja lain dengan terbuka dan damai."
+          },
+          {
+            type: "scenario",
+            prompt: "Situasi 3: Muncul perbedaan kebiasaan ibadah antaranggota dari latar belakang denominasi berbeda. Apa yang sebaiknya dikedepankan?",
+            options: [
+              "A. Memaksakan satu kebiasaan agar semua seragam secara kaku.",
+              "B. Mengutamakan kasih, kedamaian, dan saling menghormati dalam berdoa bersama.",
+              "C. Memicu perdebatan panjang tentang siapa yang paling benar."
+            ],
+            correctIndex: 1,
+            successMsg: "Sangat tepat! Perbedaan dapat dirangkul melalui kasih, kedamaian, dan sikap saling menghormati.",
+            failMsg: "Pilihan B tepat: kasih dan kedamaian menyatukan perbedaan tanpa memicu konflik."
+          },
+          {
+            type: "scenario",
+            prompt: "Situasi 4: Pemuda gereja dan komunitas kampus diajak berpartisipasi dalam doa meditatif. Apa nilai positif dari langkah ini?",
+            options: [
+              "A. Memperluas ruang perjumpaan dan membangun kebersamaan lintas generasi maupun lingkungan.",
+              "B. Membuat ibadah kehilangan makna rohani karena melibatkan anak muda.",
+              "C. Membatasi doa hanya untuk kelompok tertentu saja."
+            ],
+            correctIndex: 0,
+            successMsg: "Benar! Keterlibatan pemuda dan lingkungan sekitar memperkaya kebersamaan dan persaudaraan.",
+            failMsg: "Pilihan A benar: melibatkan pemuda dan komunitas memperluas kebersamaan serta persaudaraan."
+          },
+          {
+            type: "scenario",
+            prompt: "Situasi 5: Seseorang menilai ibadah meditatif terlalu hening dan berbeda dari ibadah meriah biasanya. Bagaimana responsmu?",
+            options: [
+              "A. Menjelaskan dengan ramah bahwa ibadah meditatif memberi ruang hening dan perenungan sebagai alternatif yang saling melengkapi.",
+              "B. Meremehkan gaya ibadah lain yang lebih ekspresif.",
+              "C. Melarangnya menyampaikan pendapat."
+            ],
+            correctIndex: 0,
+            successMsg: "Luar biasa! Menghargai perbedaan bentuk ibadah dengan dialog yang damai menumbuhkan toleransi.",
+            failMsg: "Pilihan A tepat: menjelaskan fungsi ruang hening secara ramah sambil menghargai keberagaman."
+          }
+        ]
+      },
+      {
+        id: 4,
+        code: "LEVEL 4",
+        title: "PREPARING TAIZÉ PRAYER",
+        shortDesc: "Peran pelayanan, perlengkapan ruang hening, dan urutan persiapan doa Taizé.",
+        achievementUnlock: null,
+        story:
+          "Kini saatnya kamu menyiapkan ruang dan alur pelaksanaan doa meditatif Taizé. Di balik suasana yang hening dan damai, ada koordinasi Komisi Teologi, pendeta, tim musik, dan jemaat.",
+        materials: [
+          "Komisi Teologi merencanakan kegiatan bersama pendeta; pelaksanaannya melibatkan tim musik, pemuda, dan jemaat.",
+          "Penataan ruangan menggunakan lilin, salib Taizé, ikon, dan dekorasi pendukung suasana hening.",
+          "Unsur ibadah mencakup latihan nyanyian rohani berulang, pembacaan Alkitab, doa, dan keheningan."
+        ],
+        challenges: [
+          {
+            type: "gear",
+            prompt:
+              "Bagian A – Pilih 4 perlengkapan/unsur utama yang mendukung persiapan & suasana Doa Meditatif Taizé:",
+            items: [
+              { id: "lilin", label: "🕯️ Lilin & Suasana Hening", valid: true },
+              { id: "salib", label: "✝️ Salib Taizé & Ikon", valid: true },
+              { id: "lagu", label: "🎶 Nyanyian Rohani Berulang", valid: true },
+              { id: "alkitab", label: "📖 Pembacaan Alkitab & Doa", valid: true },
+              { id: "panggung", label: "🎛️ Panggung Konser & Lampu Sorot", valid: false },
+              { id: "megafon", label: "📣 Megafon Sorak-Sorai", valid: false }
+            ],
+            requiredCount: 4,
+            successMsg: "Tepat! Lilin, salib Taizé/ikon, nyanyian rohani berulang, serta pembacaan Alkitab & doa mendukung doa Taizé.",
+            failMsg: "Perlengkapan yang tepat adalah Lilin & Suasana Hening, Salib Taizé & Ikon, Nyanyian Rohani Berulang, serta Pembacaan Alkitab & Doa."
+          },
+          {
+            type: "sequence",
+            prompt:
+              "Bagian B – Klik langkah-langkah berikut sesuai urutan persiapan dan pelaksanaan yang logis (1 → 4):",
+            steps: [
+              "1. Komisi Teologi & Pendeta merencanakan kegiatan",
+              "2. Tim musik, pemuda & jemaat melatih lagu & menata lilin/salib",
+              "3. Pembacaan Alkitab, nyanyian berulang & doa bersama",
+              "4. Saat hening & perenungan mendalam"
+            ],
+            successMsg: "Sempurna! Urutan perencanaan, persiapan tim & ruang, rangkaian ibadah, hingga keheningan tersusun runtut.",
+            failMsg: "Urutan yang tepat adalah: (1) Perencanaan Komisi Teologi & Pendeta → (2) Latihan & penataan lilin/salib → (3) Alkitab, lagu & doa → (4) Keheningan & perenungan."
+          },
+          {
+            type: "mcq",
+            prompt: "Siapa pihak yang bertugas merencanakan kegiatan doa Taizé dengan berkoordinasi bersama pendeta?",
+            options: [
+              "Komisi Teologi",
+              "Panitia bazar tahunan saja",
+              "Pihak keamanan luar kota",
+              "Peserta yang baru datang saat ibadah dimulai"
+            ],
+            correctIndex: 0,
+            successMsg: "Benar! Komisi Teologi merencanakan kegiatan bersama pendeta, lalu didukung tim musik, pemuda, dan jemaat.",
+            failMsg: "Komisi Teologi berperan merencanakan kegiatan dengan berkoordinasi bersama pendeta."
+          }
+        ]
+      },
+      {
+        id: 5,
+        code: "LEVEL 5",
+        title: "MISSION OF PEACE",
+        shortDesc: "Tantangan puncak: kuis, situasi, toleransi, dan keberlanjutan persaudaraan.",
+        achievementUnlock: "ambassador_of_peace",
+        story:
+          "Misi terakhirmu telah tiba! Satukan pemahaman tentang NARM, makna ekumenis Taizé, sikap persaudaraan, serta cara menjaga keberlanjutan di tengah keterbatasan.",
+        materials: [
+          "NARM menekankan pengembangan diri, kedamaian batin, dan hubungan dengan alam tanpa satu pendiri atau kitab suci bersama.",
+          "Taizé mengutamakan doa, nyanyian sederhana, pembacaan Alkitab, dan keheningan untuk mendekatkan diri kepada Tuhan serta membangun persaudaraan lintas denominasi.",
+          "Keberlanjutan memerlukan pengenalan bertahap, keterbukaan, dan kebersamaan meski masih menghadapi tantangan SDM, fasilitas, atau rutinitas."
+        ],
+        challenges: [
+          {
+            type: "mcq",
+            prompt: "Kuis Puncak: Mengapa Komunitas Meditatif Taizé dapat menjadi sarana persatuan antarumat Kristen dari berbagai denominasi?",
+            options: [
+              "Karena tidak berfokus pada doktrin tertentu yang memecah belah serta menekankan doa, nyanyian sederhana, dan keheningan",
+              "Karena mewajibkan semua peserta meninggalkan gereja asalnya",
+              "Karena membatasi ibadah hanya untuk satu kelompok usia",
+              "Karena mengutamakan perdebatan teologis"
+            ],
+            correctIndex: 0,
+            successMsg: "Tepat sekali! Fokus pada doa, nyanyian sederhana, dan keheningan tanpa mengkotak-kotakkan denominasi memperkuat persatuan.",
+            failMsg: "Jawaban tepat adalah opsi pertama: Taizé tidak berfokus pada doktrin tertentu dan menyatukan lewat doa, nyanyian sederhana, serta keheningan."
+          },
+          {
+            type: "scenario",
+            prompt: "Situasi Puncak: Jemaat masih belum terbiasa dengan lagu-lagu Taizé dan jumlah tim pelayan terbatas. Apa langkah bijak yang mencerminkan ketekunan dan keterbukaan?",
+            options: [
+              "A. Memperkenalkan nyanyian secara bertahap, saling menopang dalam pelayanan, dan tetap membuka ruang kebersamaan.",
+              "B. Menutup pintu bagi peserta lain karena jumlah pelayan masih terbatas.",
+              "C. Menyerah sepenuhnya dan melupakan nilai persaudaraan."
+            ],
+            correctIndex: 0,
+            successMsg: "Luar biasa! Langkah bertahap, saling menopang, dan terbuka menjaga semangat pelayanan tetap hidup.",
+            failMsg: "Pilihan A tepat: pengenalan bertahap dan saling menopang menjaga keberlanjutan di tengah keterbatasan."
+          },
+          {
+            type: "mcq",
+            prompt: "Tantangan Toleransi & Persaudaraan: Bagaimana menyikapi keberagaman pandangan spiritual dan latar belakang gereja dalam kehidupan bersama?",
+            options: [
+              "Mengembangkan sikap menghargai perbedaan, cinta damai, keterbukaan, dan kasih persaudaraan",
+              "Menilai rendah pihak yang berbeda cara beribadah",
+              "Menutup diri dari seluruh perjumpaan sosial",
+              "Mengukur nilai sesama hanya dari kesamaan latar belakang"
+            ],
+            correctIndex: 0,
+            successMsg: "Sempurna! Menghargai perbedaan, cinta damai, dan kasih persaudaraan membangun harmoni bersama.",
+            failMsg: "Sikap yang tepat adalah menghargai perbedaan, cinta damai, keterbukaan, dan kasih persaudaraan."
+          }
+        ]
+      }
+    ];
+
+    // State utama permainan
+    let gameState = {
+      score: 0,
+      lives: 3,
+      unlockedLevel: 1,
+      completedLevels: [],
+      achievements: [],
+      currentLevelId: 1,
+      challengeIndex: 0,
+      selectedGear: [],
+      selectedSequence: []
+    };
+
+    // Muat progres dari localStorage jika ada
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          gameState = {
+            ...gameState,
+            ...parsed,
+            lives: parsed.lives > 0 ? parsed.lives : 3
+          };
+        }
+      } catch (err) {
+        console.warn("Tidak dapat memuat data localStorage:", err);
+      }
+    }
+
+    // Simpan progres ke localStorage
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+      } catch (err) {
+        console.warn("Tidak dapat menyimpan ke localStorage:", err);
+      }
+    }
+
+    // Tampilkan notifikasi singkat
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2600);
+    }
+
+    // Navigasi antar layar
+    function navigateTo(screenId) {
+      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+      const target = document.getElementById(screenId);
+      if (target) {
+        target.classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      if (screenId === "menuScreen") {
+        renderMenuAchievements();
+      } else if (screenId === "levelMapScreen") {
+        renderLevelMap();
+      } else if (screenId === "victoryScreen") {
+        renderVictoryScreen();
+      }
+      updateHud();
+    }
+
+    // Perbarui HUD & Progress Bar
+    function updateHud() {
+      document.getElementById("hudScore").textContent = gameState.score;
+
+      const safeLives = Math.max(0, Math.min(3, gameState.lives));
+      const hearts = "♥".repeat(safeLives) + "♡".repeat(3 - safeLives);
+      document.getElementById("hudLives").textContent = hearts;
+
+      const doneCount = gameState.completedLevels.length;
+      document.getElementById("hudProgressText").textContent = `${doneCount}/5`;
+
+      const pct = (doneCount / LEVELS.length) * 100;
+      document.getElementById("globalProgressFill").style.width = `${pct}%`;
+    }
+
+    // Render lencana achievement di Main Menu
+    function renderMenuAchievements() {
+      const container = document.getElementById("menuAchievements");
+      container.innerHTML = ACHIEVEMENTS.map((ach) => {
+        const unlocked = gameState.achievements.includes(ach.id);
+        return `<span class="ach-badge ${unlocked ? "unlocked" : ""}" title="${ach.desc}">
+          ${unlocked ? "★" : "☆"} ${ach.label}
+        </span>`;
+      }).join("");
+    }
+
+    // Render peta 5 level
+    function renderLevelMap() {
+      const grid = document.getElementById("levelGrid");
+      grid.innerHTML = "";
+
+      LEVELS.forEach((lvl) => {
+        const isCompleted = gameState.completedLevels.includes(lvl.id);
+        const isUnlocked = lvl.id <= gameState.unlockedLevel;
+
+        let statusHtml = `<span class="status-badge status-locked">🔒 Terkunci</span>`;
+        if (isCompleted) {
+          statusHtml = `<span class="status-badge status-done">✓ Selesai ★</span>`;
+        } else if (isUnlocked) {
+          statusHtml = `<span class="status-badge status-open">▶ Terbuka</span>`;
+        }
+
+        const card = document.createElement("div");
+        card.className = `level-card ${!isUnlocked ? "locked" : ""} ${isCompleted ? "completed" : ""}`;
+        card.innerHTML = `
+          <div>
+            <div class="level-card-top">
+              <span class="level-num">${lvl.code}</span>
+              ${statusHtml}
+            </div>
+            <h3>${lvl.title}</h3>
+            <p>${lvl.shortDesc}</p>
+          </div>
+          <button
+            class="btn btn-sm ${isUnlocked ? "btn-gold" : "btn-outline"}"
+            ${!isUnlocked ? "disabled" : ""}
+            onclick="startLevel(${lvl.id})"
+          >
+            ${isCompleted ? "Mainkan Lagi" : isUnlocked ? "Masuk Level" : "Terkunci"}
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // Mulai level tertentu
+    function startLevel(levelId) {
+      if (levelId > gameState.unlockedLevel) {
+        showToast("Selesaikan level sebelumnya terlebih dahulu.");
+        return;
+      }
+
+      if (gameState.lives <= 0) {
+        gameState.lives = 3;
+      }
+
+      gameState.currentLevelId = levelId;
+      gameState.challengeIndex = 0;
+      gameState.selectedGear = [];
+      gameState.selectedSequence = [];
+      saveState();
+      updateHud();
+
+      const lvl = LEVELS.find((l) => l.id === levelId);
+      document.getElementById("levelBadge").textContent = lvl.code;
+      document.getElementById("levelTitle").textContent = lvl.title;
+      document.getElementById("levelStory").textContent = lvl.story;
+
+      const matList = document.getElementById("levelMaterialList");
+      matList.innerHTML = lvl.materials.map((m) => `<li>${m}</li>`).join("");
+
+      navigateTo("gameScreen");
+      renderChallenge();
+    }
+
+    // Ulangi level saat ini
+    function retryCurrentLevel() {
+      gameState.lives = 3;
+      gameState.challengeIndex = 0;
+      gameState.selectedGear = [];
+      gameState.selectedSequence = [];
+      saveState();
+      updateHud();
+      startLevel(gameState.currentLevelId);
+    }
+
+    // Render tantangan aktif di dalam level
+    function renderChallenge() {
+      const lvl = LEVELS.find((l) => l.id === gameState.currentLevelId);
+      const ch = lvl.challenges[gameState.challengeIndex];
+      const container = document.getElementById("challengeContainer");
+      const fbBox = document.getElementById("feedbackBox");
+
+      fbBox.style.display = "none";
+      fbBox.classList.remove("is-correct", "is-wrong");
+      gameState.selectedGear = [];
+      gameState.selectedSequence = [];
+
+      const metaLine = `<div class="q-meta">TANTANGAN ${gameState.challengeIndex + 1} DARI ${lvl.challenges.length} • +100 POIN</div>`;
+      const promptLine = `<div class="q-prompt">${ch.prompt}</div>`;
+
+      if (ch.type === "mcq" || ch.type === "tf" || ch.type === "match" || ch.type === "scenario") {
+        const buttonsHtml = ch.options
+          .map(
+            (opt, idx) =>
+              `<button class="opt-btn" onclick="submitSingleChoice(${idx}, this)">${opt}</button>`
+          )
+          .join("");
+        container.innerHTML = `${metaLine}${promptLine}<div class="options-list">${buttonsHtml}</div>`;
+      } else if (ch.type === "gear") {
+        const gearHtml = ch.items
+          .map(
+            (item) =>
+              `<button type="button" class="gear-item" data-id="${item.id}" onclick="toggleGearItem('${item.id}', this)">${item.label}</button>`
+          )
+          .join("");
+        container.innerHTML = `
+          ${metaLine}
+          ${promptLine}
+          <div class="gear-grid">${gearHtml}</div>
+          <button id="gearConfirmBtn" class="btn btn-gold" onclick="submitGearChallenge()">Konfirmasi Perlengkapan</button>
+        `;
+      } else if (ch.type === "sequence") {
+        const chipsHtml = ch.steps
+          .map(
+            (stepText, idx) =>
+              `<button type="button" class="seq-chip" data-idx="${idx}" onclick="pickSequenceStep(${idx}, this)">${stepText}</button>`
+          )
+          .join("");
+        container.innerHTML = `
+          ${metaLine}
+          ${promptLine}
+          <div class="sequence-row">${chipsHtml}</div>
+          <div id="seqPreview" class="seq-order-box">Urutan terpilih: (belum dipilih)</div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button id="seqConfirmBtn" class="btn btn-gold" onclick="submitSequenceChallenge()">Periksa Urutan</button>
+            <button id="seqResetBtn" class="btn btn-sm btn-outline" onclick="resetSequenceSelection()">Ulangi Urutan</button>
+          </div>
+        `;
+      }
+    }
+
+    // Proses jawaban pilihan tunggal (MCQ, TF, Match, Scenario)
+    function submitSingleChoice(selectedIdx, btnEl) {
+      const lvl = LEVELS.find((l) => l.id === gameState.currentLevelId);
+      const ch = lvl.challenges[gameState.challengeIndex];
+      const allBtns = document.querySelectorAll(".opt-btn");
+      allBtns.forEach((b) => (b.disabled = true));
+
+      const isCorrect = selectedIdx === ch.correctIndex;
+      if (isCorrect) {
+        btnEl.classList.add("correct");
+      } else {
+        btnEl.classList.add("wrong");
+        if (allBtns[ch.correctIndex]) {
+          allBtns[ch.correctIndex].classList.add("correct");
+        }
+      }
+
+      applyAnswerOutcome(isCorrect, ch.successMsg, ch.failMsg);
+    }
+
+    // Toggle perlengkapan di Level 4
+    function toggleGearItem(itemId, el) {
+      const idx = gameState.selectedGear.indexOf(itemId);
+      if (idx === -1) {
+        gameState.selectedGear.push(itemId);
+        el.classList.add("selected");
+      } else {
+        gameState.selectedGear.splice(idx, 1);
+        el.classList.remove("selected");
+      }
+    }
+
+    // Submit tantangan perlengkapan Level 4
+    function submitGearChallenge() {
+      const lvl = LEVELS.find((l) => l.id === gameState.currentLevelId);
+      const ch = lvl.challenges[gameState.challengeIndex];
+      const validIds = ch.items.filter((i) => i.valid).map((i) => i.id);
+
+      const isCorrect =
+        gameState.selectedGear.length === validIds.length &&
+        validIds.every((id) => gameState.selectedGear.includes(id));
+
+      document.querySelectorAll(".gear-item").forEach((b) => (b.disabled = true));
+      const confirmBtn = document.getElementById("gearConfirmBtn");
+      if (confirmBtn) confirmBtn.disabled = true;
+
+      applyAnswerOutcome(isCorrect, ch.successMsg, ch.failMsg);
+    }
+
+    // Pilih urutan kegiatan Level 4
+    function pickSequenceStep(stepIdx, el) {
+      if (gameState.selectedSequence.includes(stepIdx)) return;
+      gameState.selectedSequence.push(stepIdx);
+      el.classList.add("picked");
+      el.disabled = true;
+
+      const lvl = LEVELS.find((l) => l.id === gameState.currentLevelId);
+      const ch = lvl.challenges[gameState.challengeIndex];
+      const preview = document.getElementById("seqPreview");
+      preview.textContent =
+        "Urutan terpilih: " +
+        gameState.selectedSequence.map((i, pos) => `[${pos + 1}] ${ch.steps[i]}`).join(" → ");
+    }
+
+    function resetSequenceSelection() {
+      gameState.selectedSequence = [];
+      document.querySelectorAll(".seq-chip").forEach((b) => {
+        b.classList.remove("picked");
+        b.disabled = false;
+      });
+      const preview = document.getElementById("seqPreview");
+      if (preview) preview.textContent = "Urutan terpilih: (belum dipilih)";
+    }
+
+    function submitSequenceChallenge() {
+      const lvl = LEVELS.find((l) => l.id === gameState.currentLevelId);
+      const ch = lvl.challenges[gameState.challengeIndex];
+
+      if (gameState.selectedSequence.length < ch.steps.length) {
+        showToast("Pilih semua langkah urutan terlebih dahulu.");
+        return;
+      }
+
+      const isCorrect = ch.steps.every((_, idx) => gameState.selectedSequence[idx] === idx);
+      document.querySelectorAll(".seq-chip").forEach((b) => (b.disabled = true));
+      const confirmBtn = document.getElementById("seqConfirmBtn");
+      const resetBtn = document.getElementById("seqResetBtn");
+      if (confirmBtn) confirmBtn.disabled = true;
+      if (resetBtn) resetBtn.disabled = true;
+
+      applyAnswerOutcome(isCorrect, ch.successMsg, ch.failMsg);
+    }
+
+    // Terapkan skor, nyawa, dan feedback
+    function applyAnswerOutcome(isCorrect, successMsg, failMsg) {
+      const fbBox = document.getElementById("feedbackBox");
+      const fbTitle = document.getElementById("feedbackTitle");
+      const fbText = document.getElementById("feedbackText");
+
+      fbBox.style.display = "block";
+      fbBox.classList.remove("is-correct", "is-wrong");
+
+      if (isCorrect) {
+        gameState.score += 100;
+        fbBox.classList.add("is-correct");
+        fbTitle.textContent = "✓ Jawaban Benar! (+100 Poin)";
+        fbText.textContent = successMsg;
+      } else {
+        gameState.lives = Math.max(0, gameState.lives - 1);
+        fbBox.classList.add("is-wrong");
+        fbTitle.textContent = "✕ Jawaban Kurang Tepat (-1 Nyawa)";
+        fbText.textContent = failMsg;
+      }
+
+      saveState();
+      updateHud();
+    }
+
+    // Lanjut ke tantangan berikutnya atau selesaikan level
+    function handleNextStep() {
+      if (gameState.lives <= 0) {
+        navigateTo("gameOverScreen");
+        return;
+      }
+
+      const lvl = LEVELS.find((l) => l.id === gameState.currentLevelId);
+      if (gameState.challengeIndex + 1 < lvl.challenges.length) {
+        gameState.challengeIndex++;
+        renderChallenge();
+      } else {
+        completeCurrentLevel(lvl);
+      }
+    }
+
+    // Tandai level selesai, buka level berikutnya, dan beri achievement
+    function completeCurrentLevel(lvl) {
+      if (!gameState.completedLevels.includes(lvl.id)) {
+        gameState.completedLevels.push(lvl.id);
+      }
+
+      if (lvl.id < LEVELS.length && gameState.unlockedLevel < lvl.id + 1) {
+        gameState.unlockedLevel = lvl.id + 1;
+      }
+
+      if (lvl.achievementUnlock && !gameState.achievements.includes(lvl.achievementUnlock)) {
+        gameState.achievements.push(lvl.achievementUnlock);
+        const achObj = ACHIEVEMENTS.find((a) => a.id === lvl.achievementUnlock);
+        if (achObj) {
+          showToast(`Penghargaan terbuka: ${achObj.label}!`);
+        }
+      }
+
+      saveState();
+      updateHud();
+
+      if (gameState.completedLevels.length === LEVELS.length) {
+        if (!gameState.achievements.includes("ambassador_of_peace")) {
+          gameState.achievements.push("ambassador_of_peace");
+          saveState();
+        }
+        navigateTo("victoryScreen");
+      } else {
+        showToast(`${lvl.code} selesai! Level berikutnya terbuka.`);
+        navigateTo("levelMapScreen");
+      }
+    }
+
+    // Render halaman hasil akhir kemenangan
+    function renderVictoryScreen() {
+      document.getElementById("finalScore").textContent = gameState.score;
+      document.getElementById("finalLevels").textContent = `${gameState.completedLevels.length} / ${LEVELS.length}`;
+
+      const badgeWrap = document.getElementById("finalAchievements");
+      badgeWrap.innerHTML = ACHIEVEMENTS.map((ach) => {
+        const got = gameState.achievements.includes(ach.id);
+        return `<span class="ach-badge ${got ? "unlocked" : ""}">
+          ${got ? "★" : "☆"} ${ach.label}
+        </span>`;
+      }).join("");
+    }
+
+    // Main lagi dari awal
+    function playAgainFull() {
+      gameState = {
+        score: 0,
+        lives: 3,
+        unlockedLevel: 1,
+        completedLevels: [],
+        achievements: [],
+        currentLevelId: 1,
+        challengeIndex: 0,
+        selectedGear: [],
+        selectedSequence: []
+      };
+      saveState();
+      updateHud();
+      navigateTo("menuScreen");
+      showToast("Permainan dimulai ulang.");
+    }
+
+    function resetProgressConfirm() {
+      playAgainFull();
+    }
+
+    // Buat bintang dekoratif pada latar malam
+    function createStarfield() {
+      const starfield = document.getElementById("starfield");
+      if (!starfield) return;
+      for (let i = 0; i < 42; i++) {
+        const s = document.createElement("div");
+        s.className = "star";
+        s.style.left = `${Math.random() * 100}%`;
+        s.style.top = `${Math.random() * 68}%`;
+        s.style.setProperty("--dur", `${2.8 + Math.random() * 4.2}s`);
+        s.style.animationDelay = `${Math.random() * 3}s`;
+        starfield.appendChild(s);
+      }
+    }
+
+    // Inisialisasi saat halaman dimuat
+    document.addEventListener("DOMContentLoaded", () => {
+      createStarfield();
+      loadState();
+      updateHud();
+      renderMenuAchievements();
+    });
+  </script>
+</body>
+</html>
